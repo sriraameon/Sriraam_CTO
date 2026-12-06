@@ -1,0 +1,54 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidImage(maxBytes) {
+      return request.resource != null &&
+        request.resource.size <= maxBytes &&
+        request.resource.contentType.matches('image/.*');
+    }
+
+    // User profile pictures
+    match /avatars/{uid}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && request.auth.uid == uid && isValidImage(5 * 1024 * 1024);
+    }
+
+    // Group avatars (participant/admin only)
+    match /groupAvatars/{chatId}/{fileName} {
+      allow read: if isSignedIn() &&
+        request.auth.uid in firestore.get(/databases/(default)/documents/chats/$(chatId)).data.participantIds;
+      allow write: if isSignedIn() &&
+        request.auth.uid in firestore.get(/databases/(default)/documents/chats/$(chatId)).data.adminIds &&
+        isValidImage(5 * 1024 * 1024);
+    }
+
+    // Chat media (participants only)
+    match /chatMedia/{chatId}/{messageId}/{fileName} {
+      allow read: if isSignedIn() &&
+        request.auth.uid in firestore.get(/databases/(default)/documents/chats/$(chatId)).data.participantIds;
+      allow write: if isSignedIn() &&
+        request.auth.uid in firestore.get(/databases/(default)/documents/chats/$(chatId)).data.participantIds &&
+        isValidImage(10 * 1024 * 1024);
+    }
+
+    // Custom user wallpapers (owner only)
+    match /wallpapers/{uid}/{fileName} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow write: if isSignedIn() && request.auth.uid == uid && isValidImage(8 * 1024 * 1024);
+    }
+
+    // Private Space media (strictly owner only)
+    match /privateSpace/{uid}/{fileName} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow write: if isSignedIn() && request.auth.uid == uid && isValidImage(10 * 1024 * 1024);
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "MESSEЕJI 2.0",
+  "description": "Private glassmorphic messaging platform powered by INFI ∞ Concept.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

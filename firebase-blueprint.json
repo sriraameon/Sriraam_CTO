@@ -1,0 +1,258 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public discoverable profile for MESSEЕJI 2.0 users without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "privateId": { "type": "string", "minLength": 6, "maxLength": 32, "pattern": "^INF-[A-Z0-9]{4,16}$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-zA-Z0-9_]+$" },
+        "usernameLower": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-z0-9_]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "bio": { "type": "string", "maxLength": 240 },
+        "photoURL": { "type": "string", "maxLength": 1024 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "usernameLower", "displayName", "bio", "photoURL", "createdAt", "updatedAt"]
+    },
+    "PrivateAccountInfo": {
+      "title": "PrivateAccountInfo",
+      "description": "Owner-only PII and personal defaults.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "defaultDisappearMs": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "defaultDisappearMs", "updatedAt"]
+    },
+    "UsernameClaim": {
+      "title": "UsernameClaim",
+      "description": "Uniqueness registry mapping lowercase username to uid.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "createdAt"]
+    },
+    "Contact": {
+      "title": "Contact",
+      "description": "Saved contact under a user's contacts subcollection.",
+      "type": "object",
+      "properties": {
+        "contactUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "username": { "type": "string", "maxLength": 24 },
+        "displayName": { "type": "string", "maxLength": 64 },
+        "photoURL": { "type": "string", "maxLength": 1024 },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contactUid", "username", "displayName", "photoURL", "addedAt"]
+    },
+    "ChatPreference": {
+      "title": "ChatPreference",
+      "description": "Per-user per-chat wallpaper and bubble theme preference.",
+      "type": "object",
+      "properties": {
+        "wallpaperId": { "type": "string", "maxLength": 64 },
+        "customWallpaperUrl": { "type": "string", "maxLength": 1024 },
+        "bubbleStyle": { "type": "string", "enum": ["classic", "frosted", "minimal"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["wallpaperId", "customWallpaperUrl", "updatedAt"]
+    },
+    "PrivateChatState": {
+      "title": "PrivateChatState",
+      "description": "Owner-only archived chats list and private unread message read positions.",
+      "type": "object",
+      "properties": {
+        "archivedChatIds": { "type": "array" },
+        "readPositions": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["archivedChatIds", "readPositions", "updatedAt"]
+    },
+    "PrivateSpaceItem": {
+      "title": "PrivateSpaceItem",
+      "description": "AES-256-GCM encrypted item in user's isolated Private Space.",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": ["note", "thread_entry", "media"] },
+        "iv": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "ciphertext": { "type": "string", "minLength": 1, "maxLength": 32000 },
+        "mediaURL": { "type": "string", "maxLength": 1024 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kind", "iv", "ciphertext", "mediaURL", "createdAt", "updatedAt"]
+    },
+    "MessageRequest": {
+      "title": "MessageRequest",
+      "description": "Permission request required before starting a 1-to-1 chat.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fromName": { "type": "string", "maxLength": 64 },
+        "fromUsername": { "type": "string", "maxLength": 24 },
+        "fromPhotoURL": { "type": "string", "maxLength": 1024 },
+        "toName": { "type": "string", "maxLength": 64 },
+        "toUsername": { "type": "string", "maxLength": 24 },
+        "toPhotoURL": { "type": "string", "maxLength": 1024 },
+        "note": { "type": "string", "maxLength": 280 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "toUid", "fromName", "fromUsername", "fromPhotoURL", "toName", "toUsername", "toPhotoURL", "note", "status", "createdAt", "updatedAt"]
+    },
+    "GroupInvite": {
+      "title": "GroupInvite",
+      "description": "Permission-gated group invitation.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "groupName": { "type": "string", "maxLength": 64 },
+        "groupPhotoURL": { "type": "string", "maxLength": 1024 },
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fromName": { "type": "string", "maxLength": 64 },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected", "revoked"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "groupName", "groupPhotoURL", "fromUid", "fromName", "toUid", "status", "createdAt", "updatedAt"]
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "Direct 1-to-1 or group conversation.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["direct", "group"] },
+        "name": { "type": "string", "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 240 },
+        "photoURL": { "type": "string", "maxLength": 1024 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "participantIds": { "type": "array" },
+        "adminIds": { "type": "array" },
+        "disappearDurationMs": { "type": "number" },
+        "lastMessagePreview": { "type": "string", "maxLength": 160 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "name", "description", "photoURL", "createdBy", "participantIds", "adminIds", "disappearDurationMs", "lastMessagePreview", "lastMessageAt", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Real-time text or ephemeral/view-limited image message.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 64 },
+        "senderPhotoURL": { "type": "string", "maxLength": 1024 },
+        "type": { "type": "string", "enum": ["text", "image", "voice"] },
+        "text": { "type": "string", "maxLength": 4000 },
+        "mediaURL": { "type": "string", "maxLength": 1024 },
+        "mediaPath": { "type": "string", "maxLength": 512 },
+        "viewLimit": { "type": "number" },
+        "viewedBy": { "type": "object" },
+        "reactions": { "type": "object" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderName", "senderPhotoURL", "type", "text", "mediaURL", "mediaPath", "viewLimit", "viewedBy", "reactions", "createdAt"]
+    },
+    "PinnedMessage": {
+      "title": "PinnedMessage",
+      "description": "Pinned message snapshot inside a conversation.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "text": { "type": "string", "maxLength": 4000 },
+        "type": { "type": "string", "enum": ["text", "voice"] },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 64 },
+        "messageCreatedAt": { "type": "string", "format": "date-time" },
+        "pinnedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "pinnedByName": { "type": "string", "maxLength": 64 },
+        "pinnedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["messageId", "text", "type", "senderId", "senderName", "messageCreatedAt", "pinnedByUid", "pinnedByName", "pinnedAt"]
+    },
+    "ChatPoll": {
+      "title": "ChatPoll",
+      "description": "In-conversation poll created by an authorized participant.",
+      "type": "object",
+      "properties": {
+        "creatorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "creatorName": { "type": "string", "maxLength": 64 },
+        "question": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "options": { "type": "array" },
+        "allowVoteChange": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "votes": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "closedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creatorUid", "creatorName", "question", "options", "allowVoteChange", "status", "votes", "createdAt", "closedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public discoverable profile cards (PII isolated)."
+    },
+    "/users/{uid}/private/account": {
+      "schema": { "$ref": "#/entities/PrivateAccountInfo" },
+      "description": "Owner-only PII and defaults."
+    },
+    "/users/{uid}/private/chatState": {
+      "schema": { "$ref": "#/entities/PrivateChatState" },
+      "description": "Owner-only archived chats and private unread positions."
+    },
+    "/usernames/{usernameLower}": {
+      "schema": { "$ref": "#/entities/UsernameClaim" },
+      "description": "Unique username reservation."
+    },
+    "/users/{uid}/contacts/{contactUid}": {
+      "schema": { "$ref": "#/entities/Contact" },
+      "description": "User's contact list."
+    },
+    "/users/{uid}/chatPreferences/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatPreference" },
+      "description": "User's wallpaper and bubble theme preference per chat."
+    },
+    "/users/{uid}/privateSpace/{itemId}": {
+      "schema": { "$ref": "#/entities/PrivateSpaceItem" },
+      "description": "Encrypted Private Space content owned strictly by uid."
+    },
+    "/messageRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/MessageRequest" },
+      "description": "Permission requests required prior to 1-to-1 messaging."
+    },
+    "/groupInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/GroupInvite" },
+      "description": "Permission-gated invitations for group chats."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/Chat" },
+      "description": "1-to-1 and group conversations."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages inside a conversation."
+    },
+    "/chats/{chatId}/pins/{pinId}": {
+      "schema": { "$ref": "#/entities/PinnedMessage" },
+      "description": "Pinned message references inside a conversation."
+    },
+    "/chats/{chatId}/polls/{pollId}": {
+      "schema": { "$ref": "#/entities/ChatPoll" },
+      "description": "Polls created and voted inside a conversation."
+    }
+  }
+}
